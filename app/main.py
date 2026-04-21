@@ -6,6 +6,7 @@ from fastapi import FastAPI, HTTPException
 
 from app.agent import process_user_message
 from app.config import get_settings
+from app.llm import LLMServiceError
 from app.schemas import ChatRequest, ChatResponse
 
 logging.basicConfig(
@@ -40,6 +41,9 @@ def chat(request: ChatRequest) -> ChatResponse:
     except ValueError as exc:
         logger.exception("Erro de configuracao ou validacao.")
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except LLMServiceError as exc:
+        logger.exception("Falha de integracao com o servico de IA.")
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:
         logger.exception("Erro interno ao processar a conversa.")
         raise HTTPException(
